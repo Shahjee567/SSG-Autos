@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1B2C5B">
+<title>SSG Auto Parts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1B2C5B; --navy-l:#4A63A8; --red:#C8102E; --red-l:#E24B4A;
+  --bg:#F4F5F7; --surface:#FFFFFF; --surface-2:#F0F2F5; --border:#E2E5EA;
+  --text:#16202E; --text-2:#5B6675; --text-3:#98A2B3;
+  --success-bg:#E7F5EC; --success:#1B7F45; --accent-bg:#EAF0FA;
+  --primary:var(--navy); --action:var(--red);
+}
+[data-mode="dark"]{
+  --bg:#0E1626; --surface:#182234; --surface-2:#1F2C42; --border:#2A3852;
+  --text:#EEF2F8; --text-2:#A5B2C6; --text-3:#6B7A93;
+  --success-bg:#12301F; --success:#5FD08A; --accent-bg:#1B2A45;
+  --primary:var(--navy-l); --action:var(--red-l);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0; height:100%; background:#0B1220; font-family:'Inter',sans-serif;}
+body{display:flex; align-items:center; justify-content:center;}
+.ico{display:inline-flex; align-items:center; justify-content:center; width:1em; height:1em; vertical-align:-0.15em; flex:0 0 auto;}
+.ico svg{width:100%; height:100%; display:block; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+.urdu-font{font-family:'Noto Nastaliq Urdu','Inter',sans-serif;}
+#device{width:100%; max-width:392px; height:100vh; max-height:844px; background:var(--bg); position:relative; overflow:hidden; display:flex; flex-direction:column;}
+@media(min-width:480px){#device{height:844px; border-radius:44px; border:12px solid #101a2b; box-shadow:0 0 0 2px #22304a, 0 30px 80px rgba(0,0,0,.5);}}
+#statusbar{height:36px; flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding:0 22px; font-size:12px; color:var(--text-2); font-weight:500;}
+#view{flex:1; overflow-y:auto; position:relative; -webkit-overflow-scrolling:touch;}
+#view::-webkit-scrollbar{display:none;}
+#demobar{position:absolute; top:6px; left:50%; transform:translateX(-50%); z-index:50; display:flex; gap:6px;}
+#demobar button{font-size:11px; padding:5px 10px; border-radius:8px; border:none; background:rgba(120,130,150,.22); color:var(--text-2); backdrop-filter:blur(6px); cursor:pointer;}
+button{font-family:inherit; cursor:pointer;}
+input{font-family:inherit;}
+.btn-primary{background:var(--action); color:#fff; border:none; border-radius:12px; padding:15px; font-size:15px; font-weight:600; width:100%; transition:transform .1s; display:flex; align-items:center; justify-content:center; gap:8px;}
+.btn-primary:active{transform:scale(.98);}
+.field{width:100%; padding:13px 14px; border-radius:11px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:14px; margin-bottom:16px;}
+.field:focus{outline:none; border-color:var(--primary);}
+.tap{cursor:pointer; transition:opacity .15s;}
+.tap:active{opacity:.6;}
+#splash{position:absolute; inset:0; z-index:40; background:var(--navy); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px; transition:opacity .5s ease;}
+#splash .logo-wrap{background:#fff; border-radius:22px; padding:28px 34px; margin-bottom:30px; opacity:0; transform:scale(.82); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.8,.3,1.2);}
+#splash.in .logo-wrap{opacity:1; transform:scale(1);}
+#splash .tag{opacity:0; transition:opacity .8s ease .35s;}
+#splash.in .tag{opacity:1;}
+#splash .bar{position:absolute; bottom:58px; left:60px; right:60px; height:3px; background:rgba(255,255,255,.16); border-radius:2px; overflow:hidden;}
+#splash .bar>i{display:block; height:100%; width:0; background:var(--red); transition:width 3s linear;}
+#splash.in .bar>i{width:100%;}
+#splash .skip{position:absolute; bottom:28px; left:0; right:0; color:rgba(255,255,255,.5); font-size:11px;}
+.sep{width:44px; height:3px; background:var(--red); border-radius:2px; margin:0 auto 18px;}
+.cart-badge{position:absolute; top:-4px; right:-8px; min-width:15px; height:15px; padding:0 3px; background:var(--action); color:#fff; border-radius:8px; font-size:9px; font-weight:700; display:flex; align-items:center; justify-content:center;}
+.sheet-back{position:absolute; inset:0; background:rgba(0,0,0,.4); z-index:70; opacity:0; transition:opacity .25s;}
+.sheet-back.in{opacity:1;}
+.sheet{position:absolute; left:0; right:0; bottom:0; background:var(--surface); border-radius:20px 20px 0 0; z-index:71; transform:translateY(100%); transition:transform .3s cubic-bezier(.2,.8,.2,1); max-height:70%; display:flex; flex-direction:column;}
+.sheet.in{transform:translateY(0);}
+</style>
+</head>
+<body>
+<div id="device" data-mode="light">
+  <div id="demobar">
+    <button onclick="toggleMode()" id="b-mode">Dark</button>
+    <button onclick="toggleLang()" id="b-lang">اردو</button>
+    <button onclick="replay()">Replay</button>
+  </div>
+  <div id="statusbar"><span>9:41</span><span id="sb-icons"></span></div>
+  <div id="view"></div>
+</div>
+
+<script>
+var NAVY='#1B2C5B', RED='#C8102E';
+
+var ICON={
+ wifi:'<path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5 12a10 10 0 0 1 14 0"/><path d="M8.5 15.5a5 5 0 0 1 7 0"/><path d="M12 19h.01"/>',
+ battery:'<rect x="3" y="8" width="15" height="8" rx="2"/><path d="M21 11v2"/><rect x="5" y="10" width="8" height="4" rx="1" fill="currentColor" stroke="none"/>',
+ bell:'<path d="M10 5a2 2 0 1 1 4 0 7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',
+ search:'<circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/>',
+ sliders:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2.2" fill="var(--surface)"/><circle cx="16" cy="12" r="2.2" fill="var(--surface)"/><circle cx="10" cy="18" r="2.2" fill="var(--surface)"/>',
+ pin:'<path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+ heart:'<path d="M12 20s-7-4.5-9.5-9C1 8 2.5 4.5 6 4.5c2 0 3.2 1.2 4 2.3.8-1.1 2-2.3 4-2.3 3.5 0 5 3.5 3.5 6.5-2.5 4.5-9.5 9-9.5 9z"/>',
+ heartFill:'<path d="M12 20s-7-4.5-9.5-9C1 8 2.5 4.5 6 4.5c2 0 3.2 1.2 4 2.3.8-1.1 2-2.3 4-2.3 3.5 0 5 3.5 3.5 6.5-2.5 4.5-9.5 9-9.5 9z" fill="currentColor"/>',
+ history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4l3 2"/>',
+ userCircle:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 19a6 6 0 0 1 11 0"/>',
+ home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+ cart:'<circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.5 12h10l2-8H6.5"/>',
+ cartPlus:'<circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.5 12h10l1.3-5.2"/><path d="M17 2.5v5M14.5 5h5"/>',
+ arrowLeft:'<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>',
+ arrowRight:'<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+ chevRight:'<path d="M9 6l6 6-6 6"/>',
+ chevLeft:'<path d="M15 6l-6 6 6 6"/>',
+ chevDown:'<path d="M6 9l6 6 6-6"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+ checkPlain:'<path d="M5 12l5 5 9-11"/>',
+ circle:'<circle cx="12" cy="12" r="9"/>',
+ verified:'<path d="M12 3l2.2 1.6 2.7-.2 1 2.5 2.3 1.4-.6 2.7.6 2.7-2.3 1.4-1 2.5-2.7-.2L12 21l-2.2-1.6-2.7.2-1-2.5L3.8 15l.6-2.7-.6-2.7 2.3-1.4 1-2.5 2.7.2z"/><path d="M9 12l2 2 4-4"/>',
+ phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+ gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.5M12 18.5V21M4.2 7l2.2 1.3M17.6 15.7l2.2 1.3M4.2 17l2.2-1.3M17.6 8.3l2.2-1.3"/>',
+ language:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>',
+ car:'<path d="M3 13l2-5a2 2 0 0 1 2-1.3h10A2 2 0 0 1 19 8l2 5"/><path d="M3 13h18v4a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><circle cx="7" cy="15.5" r="1"/><circle cx="17" cy="15.5" r="1"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18"/>'
+};
+function ic(name,color,size){
+ var c=color?('color:'+color+';'):'', z=size?('font-size:'+size+';'):'';
+ return '<span class="ico" style="'+c+z+'"><svg viewBox="0 0 24 24">'+ICON[name]+'</svg></span>';
+}
+function partArt(size){
+ var s=size||60;
+ return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 64 64" fill="none">'+
+   '<circle cx="32" cy="32" r="18" stroke="var(--text-3)" stroke-width="3"/>'+
+   '<circle cx="32" cy="32" r="7" stroke="var(--text-3)" stroke-width="3"/>'+
+   '<g stroke="var(--text-3)" stroke-width="3" stroke-linecap="round">'+
+   '<path d="M32 8v8M32 48v8M8 32h8M48 32h8"/>'+
+   '<path d="M15 15l6 6M43 43l6 6M15 49l6-6M43 21l6-6"/></g></svg>';
+}
+
+/* ---- vehicle data: dependent make -> model -> variant ---- */
+var VEHICLES={
+ en:{
+   any:'Any',
+   makes:{
+     'Toyota':{'Corolla':['GLi','XLi','Altis'],'Hilux':['Revo','Vigo'],'Yaris':['ATIV','GLi']},
+     'Honda':{'Civic':['Oriel','RS','VTi'],'City':['Aspire','1.2'],'BR-V':['i-VTEC']},
+     'Suzuki':{'Mehran':['VX','VXR'],'Cultus':['VXL','VXR'],'Alto':['VXL','VXR','AGS']}
+   }
+ },
+ ur:{
+   any:'کوئی بھی',
+   makes:{
+     'ٹویوٹا':{'کرولا':['GLi','XLi','Altis'],'ہائی لکس':['Revo','Vigo'],'یارس':['ATIV','GLi']},
+     'ہونڈا':{'سِوک':['Oriel','RS','VTi'],'سٹی':['Aspire','1.2'],'BR-V':['i-VTEC']},
+     'سوزوکی':{'مہران':['VX','VXR'],'کلٹس':['VXL','VXR'],'آلٹو':['VXL','VXR','AGS']}
+   }
+ }
+};
+
+/* categories: index maps to a key used in part.cat */
+var CATS=['all','engine','brakes','electrical','suspension','filters','body'];
+
+var T={
+ en:{dir:'ltr',
+  tagline1:'Trusted since 1971', tagline2:'Quality Parts, Lasting Relationship',
+  chooseLang:'Choose your language', cont:'Continue', skip:'Tap to skip',
+  welcome:'Welcome back', signinSub:'Sign in to your verified account',
+  email:'Business email', pass:'Password', phEmail:'name@workshop.com', phPass:'••••••••',
+  signin:'Sign in', forgot:'Forgot password?', invite:'Invite-only access · request from admin',
+  greet:'SSG Auto Parts', discover:'Discover parts', search:'Search parts, brands, OEM no.',
+  filters:['All','Engine','Brakes','Electrical','Suspension','Filters','Body'],
+  instock:'In stock', addFav:'Save',
+  tabs:['Home','Favourites','History','Cart','Profile'],
+  detail:'Part details', fitment:'Fitment', qty:'Available quantity', seller:'Seller',
+  contact:'Contact seller', addCart:'Add to cart', inCart:'In cart', enquire:'Send enquiry',
+  favTitle:'My favourites', favEmpty:'No saved parts yet', favEmptySub:'Tap the heart on any part to save it here',
+  histTitle:'History', histSub:'Parts you recently viewed will appear here', clearHist:'Clear',
+  cartTitle:'My cart', cartEmpty:'Your cart is empty', cartEmptySub:'Add parts to request a bulk quote',
+  cartTotal:'Estimated total', checkout:'Request quote',
+  notif:'Notifications', profile:'Profile', bizName:'SSG Auto Parts', bizType:'Workshop · Verified buyer',
+  language:'Language', theme:'Appearance', added:'Added to cart',
+  vehicle:'Vehicle', make:'Make', model:'Model', variant:'Variant', selectVehicle:'Select vehicle',
+  apply:'Apply', reset:'Reset', results:'results', noResults:'No parts match your filters', clearFilters:'Clear filters', filterBy:'Filter by',
+  desc:'Genuine OEM part. Inspected and verified by seller. Bulk pricing available for workshops and distributors.'
+ },
+ ur:{dir:'rtl',
+  tagline1:'1971 سے قابلِ اعتماد', tagline2:'معیاری پرزے، دیرپا تعلق',
+  chooseLang:'اپنی زبان منتخب کریں', cont:'جاری رکھیں', skip:'چھوڑنے کے لیے ٹیپ کریں',
+  welcome:'خوش آمدید', signinSub:'اپنے تصدیق شدہ اکاؤنٹ میں سائن ان کریں',
+  email:'کاروباری ای میل', pass:'پاس ورڈ', phEmail:'name@workshop.com', phPass:'••••••••',
+  signin:'سائن ان', forgot:'پاس ورڈ بھول گئے؟', invite:'صرف دعوت پر رسائی · ایڈمن سے درخواست کریں',
+  greet:'ایس ایس جی آٹو پارٹس', discover:'پرزے تلاش کریں', search:'پرزے، برانڈ، OEM نمبر تلاش کریں',
+  filters:['سب','انجن','بریک','الیکٹریکل','سسپنشن','فلٹر','باڈی'],
+  instock:'دستیاب', addFav:'محفوظ',
+  tabs:['ہوم','پسندیدہ','تاریخ','کارٹ','پروفائل'],
+  detail:'پرزے کی تفصیل', fitment:'فٹمنٹ', qty:'دستیاب مقدار', seller:'فروخت کنندہ',
+  contact:'فروخت کنندہ سے رابطہ', addCart:'کارٹ میں شامل کریں', inCart:'کارٹ میں', enquire:'استفسار بھیجیں',
+  favTitle:'میرے پسندیدہ', favEmpty:'ابھی کوئی پرزہ محفوظ نہیں', favEmptySub:'محفوظ کرنے کے لیے دل کے نشان پر ٹیپ کریں',
+  histTitle:'تاریخ', histSub:'حال ہی میں دیکھے گئے پرزے یہاں ظاہر ہوں گے', clearHist:'صاف کریں',
+  cartTitle:'میرا کارٹ', cartEmpty:'آپ کا کارٹ خالی ہے', cartEmptySub:'بلک کوٹ کے لیے پرزے شامل کریں',
+  cartTotal:'تخمینی مجموعہ', checkout:'کوٹ کی درخواست',
+  notif:'اطلاعات', profile:'پروفائل', bizName:'ایس ایس جی آٹو پارٹس', bizType:'ورکشاپ · تصدیق شدہ خریدار',
+  language:'زبان', theme:'ظاہری شکل', added:'کارٹ میں شامل ہو گیا',
+  vehicle:'گاڑی', make:'کمپنی', model:'ماڈل', variant:'ویریئنٹ', selectVehicle:'گاڑی منتخب کریں',
+  apply:'لاگو کریں', reset:'ری سیٹ', results:'نتائج', noResults:'آپ کے فلٹرز سے کوئی پرزہ میل نہیں کھاتا', clearFilters:'فلٹر صاف کریں', filterBy:'فلٹر',
+  desc:'اصلی OEM پرزہ۔ فروخت کنندہ کی جانب سے معائنہ اور تصدیق شدہ۔ ورکشاپس اور ڈسٹری بیوٹرز کے لیے بلک قیمت دستیاب۔'
+ }
+};
+
+/* ---- expanded catalog. cat = category key; makes = which vehicle makes it fits (by EN make name) ---- */
+var PARTS_EN=[
+ {n:'Brake pad set — ceramic',b:'Toyota Corolla',oem:'OEM 04465-02220',p:'Rs 4,200',pv:4200,s:'AutoZone PK',q:'240 sets',cat:'brakes',mk:['Toyota']},
+ {n:'Brake disc rotor — front',b:'Honda Civic',oem:'OEM 45251-TR0',p:'Rs 8,600',pv:8600,s:'Brembo Dist.',q:'95 units',cat:'brakes',mk:['Honda']},
+ {n:'Brake shoe set — rear',b:'Suzuki Mehran',oem:'Genuine',p:'Rs 2,300',pv:2300,s:'Ride Co',q:'320 sets',cat:'brakes',mk:['Suzuki']},
+ {n:'Brake master cylinder',b:'Toyota Hilux',oem:'OEM 47201-0K',p:'Rs 11,900',pv:11900,s:'Genuine Hub',q:'40 units',cat:'brakes',mk:['Toyota']},
+ {n:'Alternator 90A',b:'Honda Civic',oem:'Reconditioned',p:'Rs 12,500',pv:12500,s:'Power Parts',q:'18 units',cat:'electrical',mk:['Honda']},
+ {n:'Starter motor',b:'Toyota Corolla',oem:'OEM 28100-0D',p:'Rs 14,200',pv:14200,s:'Power Parts',q:'22 units',cat:'electrical',mk:['Toyota']},
+ {n:'Ignition coil pack',b:'Suzuki Cultus',oem:'Denso',p:'Rs 3,900',pv:3900,s:'Denso PK',q:'150 units',cat:'electrical',mk:['Suzuki']},
+ {n:'Headlight assembly LH',b:'Toyota Hilux',oem:'Genuine',p:'Rs 18,000',pv:18000,s:'Genuine Hub',q:'12 units',cat:'electrical',mk:['Toyota']},
+ {n:'Battery 65Ah',b:'Universal',oem:'AGS',p:'Rs 16,500',pv:16500,s:'AGS Direct',q:'80 units',cat:'electrical',mk:['Toyota','Honda','Suzuki']},
+ {n:'Piston ring set',b:'Toyota Corolla',oem:'OEM 13011-0T',p:'Rs 6,700',pv:6700,s:'Engine Co',q:'60 sets',cat:'engine',mk:['Toyota']},
+ {n:'Timing belt kit',b:'Honda Civic',oem:'Gates',p:'Rs 9,400',pv:9400,s:'Gates Dist.',q:'70 kits',cat:'engine',mk:['Honda']},
+ {n:'Cylinder head gasket',b:'Suzuki Mehran',oem:'Genuine',p:'Rs 2,100',pv:2100,s:'Engine Co',q:'200 units',cat:'engine',mk:['Suzuki']},
+ {n:'Water pump',b:'Toyota Hilux',oem:'Aisin',p:'Rs 5,800',pv:5800,s:'Aisin PK',q:'110 units',cat:'engine',mk:['Toyota']},
+ {n:'Clutch plate kit',b:'Suzuki Cultus',oem:'Exedy',p:'Rs 7,400',pv:7400,s:'Clutch Pro',q:'45 kits',cat:'engine',mk:['Suzuki']},
+ {n:'Shock absorber — front',b:'Suzuki Mehran',oem:'KYB',p:'Rs 6,900',pv:6900,s:'Ride Co',q:'60 units',cat:'suspension',mk:['Suzuki']},
+ {n:'Coil spring — rear',b:'Toyota Corolla',oem:'OEM 48231-12',p:'Rs 4,500',pv:4500,s:'Ride Co',q:'88 units',cat:'suspension',mk:['Toyota']},
+ {n:'Control arm — lower',b:'Honda Civic',oem:'Genuine',p:'Rs 7,800',pv:7800,s:'Genuine Hub',q:'34 units',cat:'suspension',mk:['Honda']},
+ {n:'Tie rod end',b:'Suzuki Alto',oem:'555 Japan',p:'Rs 1,650',pv:1650,s:'Ride Co',q:'260 units',cat:'suspension',mk:['Suzuki']},
+ {n:'Oil filter (pack of 10)',b:'Universal',oem:'Bosch',p:'Rs 3,800',pv:3800,s:'Bosch Dist.',q:'500 packs',cat:'filters',mk:['Toyota','Honda','Suzuki']},
+ {n:'Air filter element',b:'Toyota Corolla',oem:'Denso',p:'Rs 1,200',pv:1200,s:'Denso PK',q:'400 units',cat:'filters',mk:['Toyota']},
+ {n:'Cabin AC filter',b:'Honda City',oem:'OEM 80292',p:'Rs 950',pv:950,s:'Bosch Dist.',q:'380 units',cat:'filters',mk:['Honda']},
+ {n:'Fuel filter',b:'Suzuki Cultus',oem:'Genuine',p:'Rs 1,400',pv:1400,s:'Denso PK',q:'290 units',cat:'filters',mk:['Suzuki']},
+ {n:'Front bumper',b:'Toyota Corolla',oem:'OEM 52119',p:'Rs 13,500',pv:13500,s:'Body Works',q:'25 units',cat:'body',mk:['Toyota']},
+ {n:'Side mirror — RH',b:'Honda Civic',oem:'Genuine',p:'Rs 5,200',pv:5200,s:'Body Works',q:'48 units',cat:'body',mk:['Honda']},
+ {n:'Door handle — outer',b:'Suzuki Mehran',oem:'Aftermarket',p:'Rs 780',pv:780,s:'Body Works',q:'500 units',cat:'body',mk:['Suzuki']}
+];
+/* urdu labels for same parts (index-aligned) */
+var PARTS_UR=[
+ {n:'بریک پیڈ سیٹ — سیرامک',b:'ٹویوٹا کرولا',s:'آٹو زون',q:'240 سیٹ'},
+ {n:'بریک ڈسک روٹر — فرنٹ',b:'ہونڈا سِوک',s:'بریمبو',q:'95 یونٹ'},
+ {n:'بریک شو سیٹ — ریئر',b:'سوزوکی مہران',s:'رائیڈ کو',q:'320 سیٹ'},
+ {n:'بریک ماسٹر سلنڈر',b:'ٹویوٹا ہائی لکس',s:'جینوئن ہب',q:'40 یونٹ'},
+ {n:'الٹرنیٹر 90A',b:'ہونڈا سِوک',s:'پاور پارٹس',q:'18 یونٹ'},
+ {n:'اسٹارٹر موٹر',b:'ٹویوٹا کرولا',s:'پاور پارٹس',q:'22 یونٹ'},
+ {n:'اگنیشن کوائل',b:'سوزوکی کلٹس',s:'ڈینسو',q:'150 یونٹ'},
+ {n:'ہیڈلائٹ اسمبلی LH',b:'ٹویوٹا ہائی لکس',s:'جینوئن ہب',q:'12 یونٹ'},
+ {n:'بیٹری 65Ah',b:'یونیورسل',s:'AGS',q:'80 یونٹ'},
+ {n:'پسٹن رنگ سیٹ',b:'ٹویوٹا کرولا',s:'انجن کو',q:'60 سیٹ'},
+ {n:'ٹائمنگ بیلٹ کٹ',b:'ہونڈا سِوک',s:'گیٹس',q:'70 کٹ'},
+ {n:'سلنڈر ہیڈ گاسکٹ',b:'سوزوکی مہران',s:'انجن کو',q:'200 یونٹ'},
+ {n:'واٹر پمپ',b:'ٹویوٹا ہائی لکس',s:'ایسن',q:'110 یونٹ'},
+ {n:'کلچ پلیٹ کٹ',b:'سوزوکی کلٹس',s:'کلچ پرو',q:'45 کٹ'},
+ {n:'شاک ابزاربر — فرنٹ',b:'سوزوکی مہران',s:'رائیڈ کو',q:'60 یونٹ'},
+ {n:'کوائل اسپرنگ — ریئر',b:'ٹویوٹا کرولا',s:'رائیڈ کو',q:'88 یونٹ'},
+ {n:'کنٹرول آرم — لوئر',b:'ہونڈا سِوک',s:'جینوئن ہب',q:'34 یونٹ'},
+ {n:'ٹائی راڈ اینڈ',b:'سوزوکی آلٹو',s:'رائیڈ کو',q:'260 یونٹ'},
+ {n:'آئل فلٹر (10 کا پیک)',b:'یونیورسل',s:'بوش',q:'500 پیک'},
+ {n:'ایئر فلٹر',b:'ٹویوٹا کرولا',s:'ڈینسو',q:'400 یونٹ'},
+ {n:'کیبن AC فلٹر',b:'ہونڈا سٹی',s:'بوش',q:'380 یونٹ'},
+ {n:'فیول فلٹر',b:'سوزوکی کلٹس',s:'ڈینسو',q:'290 یونٹ'},
+ {n:'فرنٹ بمپر',b:'ٹویوٹا کرولا',s:'باڈی ورکس',q:'25 یونٹ'},
+ {n:'سائیڈ مرر — RH',b:'ہونڈا سِوک',s:'باڈی ورکس',q:'48 یونٹ'},
+ {n:'ڈور ہینڈل — آؤٹر',b:'سوزوکی مہران',s:'باڈی ورکس',q:'500 یونٹ'}
+];
+function part(i){
+ var e=PARTS_EN[i];
+ if(lang==='ur'){var u=PARTS_UR[i]; return {n:u.n,b:u.b,oem:e.oem,p:e.p.replace('Rs','روپے'),pv:e.pv,s:u.s,q:u.q,cat:e.cat,mk:e.mk};}
+ return e;
+}
+
+var mode='light', lang='en', activeTab=0, activeCat=0, detailIdx=null;
+var favs={}, viewHistory=[], cart={};
+var selMake='', selModel='', selVariant='';   // in EN make-key space
+var stack=['main'], splashTimer=null, splashDone=false;
+var sheet=null; // 'make'|'model'|'variant' or null
+
+function cur(){return stack[stack.length-1];}
+function go(s,reset){ if(reset)stack=[s]; else stack.push(s); render(); }
+function back(){ if(stack.length>1){stack.pop(); render();} }
+function cartCount(){ var n=0; for(var k in cart) n+=cart[k]; return n; }
+function fmt(n){ return (lang==='ur'?'روپے ':'Rs ')+n.toLocaleString('en-US'); }
+function colP(){return getComputedStyle(document.getElementById('device')).getPropertyValue('--primary').trim();}
+function colA(){return getComputedStyle(document.getElementById('device')).getPropertyValue('--action').trim();}
+
+/* filtering */
+function makeNames(){ return Object.keys(VEHICLES.en.makes); }
+function modelNames(mk){ return mk?Object.keys(VEHICLES.en.makes[mk]):[]; }
+function variantNames(mk,md){ return (mk&&md)?VEHICLES.en.makes[mk][md]:[]; }
+function makeLabel(enMake){ // translate make key to display language
+ if(lang==='en'||!enMake) return enMake;
+ var idx=makeNames().indexOf(enMake); return Object.keys(VEHICLES.ur.makes)[idx];
+}
+function filteredIndexes(){
+ var out=[];
+ for(var i=0;i<PARTS_EN.length;i++){
+   var p=PARTS_EN[i];
+   if(activeCat>0 && p.cat!==CATS[activeCat]) continue;
+   if(selMake && p.mk.indexOf(selMake)===-1) continue;
+   // model/variant are demo-level; model narrows by matching brand text loosely
+   if(selMake && selModel){ if(p.b.toLowerCase().indexOf(selModel.toLowerCase())===-1 && p.b!=='Universal') continue; }
+   out.push(i);
+ }
+ return out;
+}
+function activeFilterCount(){ var n=0; if(activeCat>0)n++; if(selMake)n++; if(selModel)n++; if(selVariant)n++; return n; }
+
+function logo(size){
+ var s=size||46;
+ return '<svg width="'+(s*2.2)+'" height="'+s+'" viewBox="0 0 220 100" aria-label="SSG logo">'+
+   '<path d="M8 20 Q4 46 30 56 L18 60 Q40 74 62 60 Q54 66 44 64 L60 58 Q40 52 44 40 Q30 48 22 40 Q34 38 40 30 Q24 34 8 20 Z" fill="'+NAVY+'"/>'+
+   '<circle cx="20" cy="34" r="3" fill="#fff"/>'+
+   '<text x="72" y="60" font-family="Arial Black,sans-serif" font-weight="900" font-style="italic" font-size="52" fill="'+RED+'">SS</text>'+
+   '<text x="158" y="60" font-family="Arial Black,sans-serif" font-weight="900" font-style="italic" font-size="52" fill="'+NAVY+'">G</text></svg>';
+}
+
+function header(title,showBack){
+ var t=T[lang], arrow=t.dir==='rtl'?'arrowRight':'arrowLeft';
+ return '<div style="display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:5;">'+
+   (showBack?'<button class="tap" onclick="back()" aria-label="Back" style="border:none;background:var(--surface-2);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text);">'+ic(arrow,null,'19px')+'</button>':'')+
+   '<h1 style="font-size:17px;font-weight:600;margin:0;color:var(--text);flex:1;">'+title+'</h1></div>';
+}
+
+function splash(){
+ var t=T[lang], el=document.getElementById('splash');
+ if(!el){ el=document.createElement('div'); el.id='splash'; document.getElementById('device').appendChild(el); }
+ el.setAttribute('dir',t.dir);
+ el.innerHTML='<div class="logo-wrap">'+logo(50)+'</div>'+
+   '<div class="tag"><div class="sep"></div>'+
+   '<p style="color:#fff;font-size:16px;font-weight:600;margin:0 0 6px;letter-spacing:.3px;" class="'+(lang==='ur'?'urdu-font':'')+'">'+t.tagline1+'</p>'+
+   '<p style="color:#c2cde3;font-size:13px;margin:0;line-height:1.6;" class="'+(lang==='ur'?'urdu-font':'')+'">'+t.tagline2+'</p></div>'+
+   '<div class="bar"><i></i></div>'+
+   '<p class="skip '+(lang==='ur'?'urdu-font':'')+'">'+t.skip+'</p>';
+ el.onclick=endSplash; el.style.opacity='1'; el.style.display='flex';
+ void el.offsetWidth; el.classList.add('in');
+ clearTimeout(splashTimer); splashTimer=setTimeout(endSplash,3000);
+}
+function endSplash(){
+ if(splashDone) return; splashDone=true; clearTimeout(splashTimer);
+ var el=document.getElementById('splash');
+ if(el){ el.style.opacity='0'; setTimeout(function(){ if(el&&el.parentNode) el.parentNode.removeChild(el); },500); }
+ go('lang',true);
+}
+function replay(){
+ favs={}; viewHistory=[]; cart={}; activeTab=0; activeCat=0; selMake=selModel=selVariant=''; splashDone=false; stack=['main'];
+ var old=document.getElementById('splash'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+ render(); splash();
+}
+
+function langView(){
+ var t=T[lang];
+ function opt(code,label,sub){
+   var on=lang===code;
+   return '<button class="tap" onclick="setLang(\''+code+'\')" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:'+(on?'2px solid '+colA():'1px solid var(--border)')+';border-radius:14px;padding:18px 20px;margin-bottom:14px;color:'+(on?colA():'var(--text-3)')+';">'+
+     '<div style="text-align:'+(t.dir==='rtl'?'right':'left')+';"><p class="'+(code==='ur'?'urdu-font':'')+'" style="font-size:16px;font-weight:600;margin:0;color:var(--text);">'+label+'</p>'+
+     '<p style="font-size:12px;color:var(--text-2);margin:2px 0 0;">'+sub+'</p></div>'+
+     ic(on?'check':'circle',null,'23px')+'</button>';
+ }
+ return '<div style="padding:44px 26px 30px;min-height:100%;display:flex;flex-direction:column;">'+
+   '<div style="margin-bottom:28px;">'+logo(30)+'</div>'+
+   '<h1 style="font-size:22px;font-weight:600;margin:0 0 26px;color:var(--text);">'+t.chooseLang+'</h1>'+
+   opt('en','English','Continue in English')+opt('ur','اردو','اردو میں جاری رکھیں')+
+   '<button class="btn-primary" style="margin-top:auto;background:var(--primary);" onclick="go(\'signin\')">'+t.cont+'</button></div>';
+}
+
+function signinView(){
+ var t=T[lang];
+ return '<div style="padding:38px 26px 28px;min-height:100%;display:flex;flex-direction:column;">'+
+   '<div style="margin-bottom:24px;">'+logo(34)+'</div>'+
+   '<h1 style="font-size:23px;font-weight:600;margin:0 0 4px;color:var(--text);">'+t.welcome+'</h1>'+
+   '<p style="font-size:13px;color:var(--text-2);margin:0 0 28px;">'+t.signinSub+'</p>'+
+   '<label style="font-size:12px;color:var(--text-2);margin-bottom:7px;display:block;">'+t.email+'</label>'+
+   '<input class="field" placeholder="'+t.phEmail+'">'+
+   '<label style="font-size:12px;color:var(--text-2);margin-bottom:7px;display:block;">'+t.pass+'</label>'+
+   '<input class="field" type="password" placeholder="'+t.phPass+'">'+
+   '<div style="text-align:'+(t.dir==='rtl'?'left':'right')+';margin-bottom:24px;"><button class="tap" onclick="toast(\''+t.forgot+'\')" style="border:none;background:none;font-size:12px;color:'+colA()+';padding:0;">'+t.forgot+'</button></div>'+
+   '<button class="btn-primary" onclick="go(\'main\',true)">'+t.signin+'</button>'+
+   '<div style="margin-top:auto;padding-top:24px;display:flex;align-items:center;gap:8px;justify-content:center;color:var(--text-3);font-size:11px;">'+ic('lock',null,'14px')+'<span>'+t.invite+'</span></div></div>';
+}
+
+function tile(p,i){
+ var t=T[lang], on=!!favs[i], sideS=t.dir==='rtl'?'right':'left', sideE=t.dir==='rtl'?'left':'right';
+ return '<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;">'+
+   '<div class="tap" onclick="openDetail('+i+')" style="height:92px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;position:relative;">'+
+     partArt(52)+
+     '<span style="position:absolute;top:7px;'+sideS+':7px;background:var(--success-bg);color:var(--success);font-size:9px;font-weight:600;padding:3px 8px;border-radius:20px;">'+t.instock+'</span>'+
+     '<button class="tap" onclick="event.stopPropagation();toggleFav('+i+')" aria-label="'+t.addFav+'" style="position:absolute;top:6px;'+sideE+':6px;border:none;background:var(--surface);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.15);color:'+(on?colA():'var(--text-3)')+';">'+
+       ic(on?'heartFill':'heart',null,'16px')+'</button></div>'+
+   '<div class="tap" onclick="openDetail('+i+')" style="padding:10px 11px;">'+
+     '<p style="font-size:12px;font-weight:600;margin:0 0 3px;color:var(--text);line-height:1.35;">'+p.n+'</p>'+
+     '<p style="font-size:10px;color:var(--text-2);margin:0 0 7px;">'+p.b+' · '+p.oem+'</p>'+
+     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">'+
+       '<span style="font-size:13px;font-weight:700;color:'+colA()+';">'+p.p+'</span>'+
+       '<span style="display:flex;align-items:center;gap:3px;color:var(--text-3);font-size:9px;">'+ic('verified',colP(),'11px')+p.s+'</span></div>'+
+     '<button class="tap" onclick="event.stopPropagation();addToCart('+i+')" style="width:100%;border:1px solid '+colA()+';background:transparent;color:'+colA()+';border-radius:9px;padding:7px;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;">'+ic('cartPlus',null,'14px')+t.addCart+'</button></div></div>';
+}
+
+function bottomNav(){
+ var t=T[lang], icons=['home','heart','history','cart','userCircle'];
+ var tabs='';
+ for(var i=0;i<5;i++){
+   var badge = (i===3 && cartCount()>0) ? '<span class="cart-badge">'+cartCount()+'</span>' : '';
+   tabs+='<button class="tap" onclick="switchTab('+i+')" style="flex:1;border:none;background:none;padding:7px 0;color:'+(i===activeTab?colA():'var(--text-3)')+';">'+
+     '<span style="position:relative;display:inline-flex;">'+ic(icons[i],null,'21px')+badge+'</span>'+
+     '<p style="font-size:9px;margin:3px 0 0;font-weight:'+(i===activeTab?600:400)+';">'+t.tabs[i]+'</p></button>';
+ }
+ return '<div style="position:sticky;bottom:0;height:62px;background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 4px;">'+tabs+'</div>';
+}
+
+function vehicleBar(){
+ var t=T[lang];
+ function dd(label,val,which,enabled){
+   var display = val?(which==='make'?makeLabel(val):val):label;
+   var active = !!val;
+   return '<button class="tap" '+(enabled?'onclick="openSheet(\''+which+'\')"':'disabled')+' style="flex:1;display:flex;align-items:center;justify-content:space-between;gap:4px;background:'+(active?'var(--accent-bg)':'var(--surface)')+';border:1px solid '+(active?colP():'var(--border)')+';border-radius:10px;padding:9px 11px;opacity:'+(enabled?'1':'.45')+';">'+
+     '<span style="font-size:11px;font-weight:'+(active?600:400)+';color:'+(active?colP():'var(--text-2)')+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+display+'</span>'+
+     ic('chevDown',active?colP():'var(--text-3)','15px')+'</button>';
+ }
+ var resetBtn = activeFilterCount()>0 ? '<button class="tap" onclick="resetFilters()" style="border:none;background:none;color:'+colA()+';font-size:11px;font-weight:600;padding:4px 2px;white-space:nowrap;">'+ic('x',null,'12px')+' '+t.reset+'</button>' : '';
+ return '<div style="padding:6px 18px 2px;">'+
+   '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;">'+
+     '<span style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--text);">'+ic('car',colP(),'16px')+t.vehicle+'</span>'+resetBtn+'</div>'+
+   '<div style="display:flex;gap:7px;">'+dd(t.make,selMake,'make',true)+dd(t.model,selModel,'model',!!selMake)+dd(t.variant,selVariant,'variant',!!selModel)+'</div></div>';
+}
+
+function homeInner(){
+ var t=T[lang], chips='';
+ for(var i=0;i<t.filters.length;i++){
+   var on=i===activeCat;
+   chips+='<button class="tap" onclick="setCat('+i+')" style="flex:0 0 auto;border:none;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:500;'+(on?'background:'+colA()+';color:#fff;':'background:var(--surface);color:var(--text-2);border:1px solid var(--border);')+'">'+t.filters[i]+'</button>';
+ }
+ var idxs=filteredIndexes(), tiles='';
+ if(idxs.length===0){
+   tiles='<div style="grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--text-3);">'+ic('search',null,'40px')+
+     '<p style="font-size:14px;color:var(--text);font-weight:600;margin:14px 0 6px;">'+t.noResults+'</p>'+
+     '<button class="tap" onclick="resetFilters()" style="border:none;background:none;color:'+colA()+';font-size:13px;font-weight:600;">'+t.clearFilters+'</button></div>';
+ } else {
+   for(var j=0;j<idxs.length;j++) tiles+=tile(part(idxs[j]),idxs[j]);
+ }
+ var sideE=t.dir==='rtl'?'left':'right';
+ var countLine = '<div style="padding:10px 18px 2px;font-size:12px;color:var(--text-3);">'+idxs.length+' '+t.results+(activeFilterCount()>0?' · '+activeFilterCount()+' '+t.filterBy.toLowerCase():'')+'</div>';
+ return '<div style="padding:14px 18px 8px;display:flex;align-items:center;justify-content:space-between;">'+
+     '<div><p style="font-size:11px;color:var(--text-3);margin:0;display:flex;align-items:center;gap:4px;">'+ic('pin',null,'12px')+t.greet+'</p>'+
+       '<h1 style="font-size:20px;font-weight:600;margin:3px 0 0;color:var(--text);">'+t.discover+'</h1></div>'+
+     '<button class="tap" onclick="toast(\''+t.notif+'\')" style="border:none;width:38px;height:38px;border-radius:50%;background:var(--accent-bg);position:relative;color:'+colP()+';">'+
+       ic('bell',null,'19px')+'<span style="position:absolute;top:8px;'+sideE+':9px;width:7px;height:7px;background:'+colA()+';border-radius:50%;"></span></button></div>'+
+   '<div style="padding:6px 18px 4px;"><div style="display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text-3);">'+
+       ic('search',null,'18px')+
+       '<input placeholder="'+t.search+'" style="border:none;background:none;flex:1;font-size:13px;color:var(--text);outline:none;">'+
+       ic('sliders',colA(),'19px')+'</div></div>'+
+   vehicleBar()+
+   '<div style="display:flex;gap:8px;overflow-x:auto;padding:12px 18px 4px;">'+chips+'</div>'+
+   countLine+
+   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 18px 18px;">'+tiles+'</div>';
+}
+
+/* bottom sheet for dropdowns */
+function openSheet(which){ sheet=which; render(); }
+function closeSheet(){ sheet=null; render(); }
+function pickMake(m){ selMake=m; selModel=''; selVariant=''; sheet=null; render(); }
+function pickModel(m){ selModel=m; selVariant=''; sheet=null; render(); }
+function pickVariant(v){ selVariant=v; sheet=null; render(); }
+function resetFilters(){ activeCat=0; selMake=selModel=selVariant=''; render(); }
+
+function sheetHtml(){
+ if(!sheet) return '';
+ var t=T[lang], title, items=[], current, pick;
+ if(sheet==='make'){ title=t.make; items=makeNames(); current=selMake; pick='pickMake'; }
+ else if(sheet==='model'){ title=t.model; items=modelNames(selMake); current=selModel; pick='pickModel'; }
+ else { title=t.variant; items=variantNames(selMake,selModel); current=selVariant; pick='pickVariant'; }
+ var rows='';
+ items.forEach(function(it){
+   var on = it===current;
+   var label = (sheet==='make'&&lang==='ur') ? makeLabel(it) : it;
+   rows+='<button class="tap" onclick="'+pick+'(\''+it.replace(/'/g,"\\'")+'\')" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border:none;border-bottom:1px solid var(--border);background:'+(on?'var(--accent-bg)':'none')+';text-align:'+(t.dir==='rtl'?'right':'left')+';color:var(--text);">'+
+     '<span style="font-size:14px;font-weight:'+(on?600:400)+';">'+label+'</span>'+(on?ic('checkPlain',colP(),'18px'):'')+'</button>';
+ });
+ return '<div class="sheet-back in" onclick="closeSheet()"></div>'+
+   '<div class="sheet in" dir="'+t.dir+'">'+
+     '<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);">'+
+       '<h3 style="margin:0;font-size:16px;font-weight:600;color:var(--text);">'+title+'</h3>'+
+       '<button class="tap" onclick="closeSheet()" style="border:none;background:var(--surface-2);width:30px;height:30px;border-radius:50%;color:var(--text);display:flex;align-items:center;justify-content:center;">'+ic('close',null,'16px')+'</button></div>'+
+     '<div style="overflow-y:auto;">'+rows+'</div></div>';
+}
+
+function favInner(){
+ var t=T[lang], ids=Object.keys(favs).filter(function(k){return favs[k];});
+ if(ids.length===0) return header(t.favTitle,false)+emptyState('heart',t.favEmpty,t.favEmptySub);
+ var tiles=''; ids.forEach(function(i){ tiles+=tile(part(parseInt(i)),parseInt(i)); });
+ return header(t.favTitle,false)+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 18px;">'+tiles+'</div>';
+}
+function histInner(){
+ var t=T[lang];
+ if(viewHistory.length===0) return header(t.histTitle,false)+emptyState('history','',t.histSub);
+ var rows=''; var chev=t.dir==='rtl'?'chevLeft':'chevRight';
+ viewHistory.forEach(function(i){ var p=part(i);
+   rows+='<button class="tap" onclick="openDetail('+i+')" style="width:100%;display:flex;align-items:center;gap:12px;padding:13px 18px;border:none;border-bottom:1px solid var(--border);background:none;text-align:'+(t.dir==='rtl'?'right':'left')+';color:var(--text-3);">'+
+     '<div style="width:46px;height:46px;border-radius:10px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;flex:0 0 auto;">'+partArt(30)+'</div>'+
+     '<div style="flex:1;"><p style="font-size:13px;font-weight:600;margin:0;color:var(--text);">'+p.n+'</p><p style="font-size:11px;color:var(--text-2);margin:2px 0 0;">'+p.b+' · '+p.p+'</p></div>'+
+     ic(chev,null,'18px')+'</button>';
+ });
+ return header(t.histTitle,false)+'<div style="display:flex;justify-content:'+(t.dir==='rtl'?'flex-start':'flex-end')+';padding:8px 18px 0;"><button class="tap" onclick="clearHistory()" style="border:none;background:none;font-size:12px;color:'+colA()+';padding:6px;">'+t.clearHist+'</button></div>'+rows;
+}
+function cartInner(){
+ var t=T[lang], ids=Object.keys(cart).filter(function(k){return cart[k]>0;});
+ if(ids.length===0) return header(t.cartTitle,false)+emptyState('cart',t.cartEmpty,t.cartEmptySub);
+ var rows='', total=0;
+ ids.forEach(function(k){ var i=parseInt(k), p=part(i), qty=cart[k]; total+=p.pv*qty;
+   rows+='<div style="display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--border);">'+
+     '<div style="width:50px;height:50px;border-radius:10px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;flex:0 0 auto;">'+partArt(32)+'</div>'+
+     '<div style="flex:1;min-width:0;"><p style="font-size:13px;font-weight:600;margin:0;color:var(--text);">'+p.n+'</p>'+
+       '<p style="font-size:12px;font-weight:700;color:'+colA()+';margin:3px 0 0;">'+p.p+'</p></div>'+
+     '<div style="display:flex;align-items:center;gap:8px;">'+
+       '<button class="tap" onclick="setQty('+i+',-1)" style="width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:16px;line-height:1;">−</button>'+
+       '<span style="font-size:13px;font-weight:600;color:var(--text);min-width:16px;text-align:center;">'+qty+'</span>'+
+       '<button class="tap" onclick="setQty('+i+',1)" style="width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:16px;line-height:1;">+</button>'+
+     '</div></div>';
+ });
+ var summary='<div style="position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border);padding:16px 18px;">'+
+   '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;">'+
+     '<span style="font-size:13px;color:var(--text-2);">'+t.cartTotal+'</span>'+
+     '<span style="font-size:20px;font-weight:700;color:var(--text);">'+fmt(total)+'</span></div>'+
+   '<button class="btn-primary" onclick="toast(\''+t.checkout+'\')">'+ic('check',null,'18px')+t.checkout+'</button></div>';
+ return '<div style="display:flex;flex-direction:column;min-height:100%;"><div style="flex:1;">'+header(t.cartTitle,false)+rows+'</div>'+summary+'</div>';
+}
+function profileInner(){
+ var t=T[lang], chev=t.dir==='rtl'?'chevLeft':'chevRight';
+ function row(icon,label){
+   return '<button class="tap" onclick="toast(\''+label+'\')" style="width:100%;display:flex;align-items:center;gap:14px;padding:16px 18px;border:none;border-bottom:1px solid var(--border);background:none;text-align:'+(t.dir==='rtl'?'right':'left')+';color:var(--text-3);">'+
+     ic(icon,colP(),'21px')+'<span style="flex:1;font-size:14px;color:var(--text);">'+label+'</span>'+ic(chev,null,'18px')+'</button>';
+ }
+ return header(t.profile,false)+
+   '<div style="display:flex;align-items:center;gap:14px;padding:22px 18px;">'+
+     '<div style="width:58px;height:58px;border-radius:50%;background:'+colP()+';display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;">SSG</div>'+
+     '<div><p style="font-size:16px;font-weight:600;margin:0;color:var(--text);">'+t.bizName+'</p><p style="font-size:12px;color:var(--success);margin:3px 0 0;display:flex;align-items:center;gap:4px;">'+ic('verified',null,'13px')+t.bizType+'</p></div></div>'+
+   row('userCircle',t.profile)+row('bell',t.notif)+row('language',t.language)+row('gear',t.theme);
+}
+function emptyState(icon,title,sub){
+ return '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:55%;text-align:center;padding:0 40px;color:var(--text-3);">'+
+   ic(icon,null,'46px')+
+   (title?'<p style="font-size:15px;font-weight:600;color:var(--text);margin:16px 0 6px;">'+title+'</p>':'<div style="height:14px;"></div>')+
+   '<p style="font-size:12px;color:var(--text-2);margin:0;">'+sub+'</p></div>';
+}
+
+function mainView(){
+ var inner = activeTab===0?homeInner() : activeTab===1?favInner() : activeTab===2?histInner() : activeTab===3?cartInner() : profileInner();
+ return '<div style="display:flex;flex-direction:column;min-height:100%;"><div style="flex:1;">'+inner+'</div>'+bottomNav()+'</div>'+sheetHtml();
+}
+
+function detailView(){
+ var t=T[lang], p=part(detailIdx), on=!!favs[detailIdx], inC=cart[detailIdx]>0;
+ var sideS=t.dir==='rtl'?'right':'left', sideE=t.dir==='rtl'?'left':'right';
+ return '<div style="display:flex;flex-direction:column;min-height:100%;"><div style="flex:1;">'+header(t.detail,true)+
+   '<div style="height:200px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;position:relative;">'+
+     partArt(96)+
+     '<span style="position:absolute;top:14px;'+sideS+':16px;background:var(--success-bg);color:var(--success);font-size:11px;font-weight:600;padding:5px 11px;border-radius:20px;">'+t.instock+'</span>'+
+     '<button class="tap" onclick="toggleFav('+detailIdx+')" style="position:absolute;top:12px;'+sideE+':16px;border:none;background:var(--surface);width:38px;height:38px;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.15);color:'+(on?colA():'var(--text-3)')+';">'+ic(on?'heartFill':'heart',null,'20px')+'</button></div>'+
+   '<div style="padding:20px;">'+
+     '<h2 style="font-size:20px;font-weight:600;margin:0 0 4px;color:var(--text);">'+p.n+'</h2>'+
+     '<p style="font-size:23px;font-weight:700;color:'+colA()+';margin:8px 0 18px;">'+p.p+'</p>'+
+     '<div style="display:flex;gap:10px;margin-bottom:18px;">'+
+       '<div style="flex:1;background:var(--surface-2);border-radius:11px;padding:13px;"><p style="font-size:10px;color:var(--text-3);margin:0 0 3px;">'+t.fitment+'</p><p style="font-size:13px;font-weight:600;color:var(--text);margin:0;">'+p.b+'</p></div>'+
+       '<div style="flex:1;background:var(--surface-2);border-radius:11px;padding:13px;"><p style="font-size:10px;color:var(--text-3);margin:0 0 3px;">'+t.qty+'</p><p style="font-size:13px;font-weight:600;color:var(--text);margin:0;">'+p.q+'</p></div></div>'+
+     '<p style="font-size:13px;color:var(--text-2);line-height:1.7;margin:0 0 20px;">'+t.desc+'</p>'+
+     '<div style="display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:14px;">'+
+       '<div style="width:42px;height:42px;border-radius:50%;background:'+colP()+';display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;">'+p.s.charAt(0)+'</div>'+
+       '<div style="flex:1;"><p style="font-size:10px;color:var(--text-3);margin:0;">'+t.seller+'</p><p style="font-size:14px;font-weight:600;color:var(--text);margin:1px 0 0;display:flex;align-items:center;gap:5px;">'+p.s+ic('verified','var(--success)','13px')+'</p></div></div></div></div>'+
+   '<div style="position:sticky;bottom:0;padding:12px 18px;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:10px;">'+
+     '<button class="tap" onclick="toast(\''+t.contact+'\')" style="width:50px;border:1px solid var(--border);background:var(--surface-2);border-radius:12px;display:flex;align-items:center;justify-content:center;color:'+colP()+';">'+ic('phone',null,'21px')+'</button>'+
+     '<button class="btn-primary" onclick="addToCart('+detailIdx+')" style="'+(inC?'background:var(--primary);':'')+'">'+ic('cartPlus',null,'18px')+(inC?t.inCart+' ('+cart[detailIdx]+')':t.addCart)+'</button></div></div>';
+}
+
+function toggleFav(i){ favs[i]=!favs[i]; render(); }
+function addToCart(i){ cart[i]=(cart[i]||0)+1; toast(T[lang].added); render(); }
+function setQty(i,d){ cart[i]=(cart[i]||0)+d; if(cart[i]<=0) delete cart[i]; render(); }
+function openDetail(i){ detailIdx=i; var idx=viewHistory.indexOf(i); if(idx>-1)viewHistory.splice(idx,1); viewHistory.unshift(i); if(viewHistory.length>8)viewHistory.pop(); go('detail'); }
+function clearHistory(){ viewHistory=[]; render(); }
+function switchTab(i){ activeTab=i; sheet=null; go('main',true); }
+function setCat(i){ activeCat=i; render(); }
+function setLang(c){ lang=c; render(); }
+
+function toast(msg){
+ var d=document.getElementById('device');
+ var el=document.createElement('div');
+ el.textContent=msg; el.className = lang==='ur'?'urdu-font':'';
+ el.style.cssText='position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:10px 18px;border-radius:22px;font-size:13px;z-index:80;opacity:0;transition:opacity .2s;white-space:nowrap;max-width:80%;text-align:center;';
+ d.appendChild(el);
+ requestAnimationFrame(function(){el.style.opacity='0.96';});
+ setTimeout(function(){el.style.opacity='0'; setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},250);},1400);
+}
+
+function render(){
+ var t=T[lang], v=document.getElementById('view');
+ v.setAttribute('dir',t.dir);
+ v.className = lang==='ur' ? 'urdu-font' : '';
+ var s=cur(), html;
+ if(s==='lang')html=langView();
+ else if(s==='signin')html=signinView();
+ else if(s==='detail')html=detailView();
+ else html=mainView();
+ v.innerHTML=html; if(!sheet) v.scrollTop=v.scrollTop;
+ document.getElementById('sb-icons').innerHTML = ic('wifi',null,'15px')+' '+ic('battery',null,'17px');
+ document.getElementById('b-mode').textContent = mode==='light'?'Dark':'Light';
+ document.getElementById('b-lang').textContent = lang==='en'?'اردو':'English';
+}
+function toggleMode(){ mode=mode==='light'?'dark':'light'; document.getElementById('device').setAttribute('data-mode',mode); render(); }
+function toggleLang(){ lang=lang==='en'?'ur':'en'; if(document.getElementById('splash')&&!splashDone)splash(); else render(); }
+
+render();
+splash();
+</script>
+</body>
+</html>
